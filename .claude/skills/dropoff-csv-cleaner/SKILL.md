@@ -13,6 +13,9 @@ Turns raw Insightly segmentation exports into the "Aggregated by Error" format. 
 3. Per raw file `X.csv` it writes to `cleaned/` beside the raw file (or `--outdir`): `X - Aggregated.csv` and `X - Audit.txt`. The raw file is never modified.
 4. Read each audit file and report: rows in, errors out, exclusions, status (OK/CHECK). If the product can't be detected the script stops: ask the user. If the platform can't be detected it warns and uses the base profile: confirm with the user. If columns differ from the expected ones, stop and ask rather than inventing a format. On unmapped non-English messages (CHECK), tell the user and add the translations to `PHRASES` / `PREFIXES` / `ASWEB_LANG` in the script.
 
+## Data handling (important)
+The raw exports, cleaned files and audit files contain sensitive internal data (app names, Braintree merchant IDs, error volumes). NEVER commit or push them to GitHub, never `git add` them, and never place them inside a git checkout; keep them in a folder outside the repo and write outputs there. If the user's files are inside a repo, tell them and use `--outdir` to write outside it. Before any commit in a repo, check `git status` for stray data files. Using this skill is preferred over running the script by hand; the script is only a fallback.
+
 ## Rules
 Common:
 - Raw columns: `Segment`, `Row Average`, `App Name;error Desc`, then one column per day. Split `App Name;error Desc` on the FIRST `;`; trim whitespace.
