@@ -77,8 +77,8 @@ class PayPalTests(unittest.TestCase):
         inv = [r for r in R["out"] if r[2] == "Invalid URL"][0]
         self.assertEqual(inv[1:], ["Zed, alpha, zeta", "Invalid URL", "m1, m2"])
         self.assertAlmostEqual(inv[0], 0.75)  # 3 rows * 1/4, not rounded
-        self.assertEqual(len(R["excluded"]), 0)  # PayPal keeps sandbox rows
-        self.assertEqual(len(R["out"]), 2)  # sandbox row kept as its own group
+        self.assertEqual(len(R["excluded"]), 1)  # sandbox rows are removed for PayPal too
+        self.assertEqual(len(R["out"]), 1)
 
     def test_ios_translates_merges_languages_rounds(self):
         with tempfile.TemporaryDirectory() as t:
@@ -99,6 +99,14 @@ class PayPalTests(unittest.TestCase):
         net = [r for r in R["out"] if r[2] == "The network connection was lost."][0]
         self.assertEqual(net, [2.75, "X, Y", "The network connection was lost.", "English, German"])
         self.assertEqual(R["unknown"], [])
+
+    def test_ios_excludes_sandbox_rows(self):
+        sandbox = braintree("https://api.sandbox.braintreegateway.com/merchants/s1/x", {"nope": 1})
+        with tempfile.TemporaryDirectory() as t:
+            _, R = run(t, "PayPal Drop Off - iOS - x.csv", [
+                row("A", "The request timed out.", [4, 4, 4, 4]), row("B", sandbox, [2, 2, 2, 2])])
+        self.assertEqual(len(R["excluded"]), 1)
+        self.assertEqual([r[2] for r in R["out"]], ["The request timed out."])
 
     def test_ios_unmapped_language_is_flagged(self):
         with tempfile.TemporaryDirectory() as t:

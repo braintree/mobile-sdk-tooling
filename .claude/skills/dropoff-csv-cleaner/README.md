@@ -59,7 +59,7 @@ Options: `--product venmo|paypal` and `--platform ios|android` (override file-na
 
 ## Rules per case
 
-See `SKILL.md`. Short version: Venmo sums the 2-decimal `Row Average` and drops sandbox rows; PayPal uses exact per-day averages and keeps sandbox rows; PayPal iOS additionally translates localized iOS messages to English, adds a `Languages` column and rounds to 4 decimals. These rules were inferred from hand-made cleaned files, so if a result looks wrong, check the rule before trusting the output.
+See `SKILL.md`. Short version: both products drop sandbox rows (test traffic) and list them in the audit file; Venmo sums the 2-decimal `Row Average`; PayPal uses exact per-day averages; PayPal iOS additionally translates localized iOS messages to English, adds a `Languages` column and rounds to 4 decimals. These rules were inferred from hand-made cleaned files, so if a result looks wrong, check the rule before trusting the output.
 
 ## Tests
 

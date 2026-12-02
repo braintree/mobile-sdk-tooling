@@ -17,7 +17,7 @@ PROFILES = {
     "venmo": dict(desc_col="Error Desc", merchant_col="Merchant ID", value="row_avg", apps="by_volume",
                   body_msg="field_first", exclude_sandbox=True, translate=False, decimals=None),
     "paypal": dict(desc_col="error Desc", merchant_col="Merchant IDs", value="daily", apps="alpha",
-                   body_msg="error", exclude_sandbox=False, translate=False, decimals=None),
+                   body_msg="error", exclude_sandbox=True, translate=False, decimals=None),
 }
 # Platform-specific differences seen in the reference files.
 OVERRIDES = {

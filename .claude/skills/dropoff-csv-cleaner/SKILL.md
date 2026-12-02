@@ -20,19 +20,19 @@ The raw exports, cleaned files and audit files contain sensitive internal data (
 Common:
 - Raw columns: `Segment`, `Row Average`, `App Name;error Desc`, then one column per day. Split `App Name;error Desc` on the FIRST `;`; trim whitespace.
 - Unwrap Braintree errors: `[Request for configuration has failed: ]Unexpected code Response{...url=.../merchants/<id>/...} with body {json}` becomes the inner message; the merchant ID goes in a merchant column (distinct, comma-separated). Non-JSON bodies (e.g. HTML) or no body: left as is.
+- Rows whose error text mentions `sandbox` (test traffic) are EXCLUDED for both Venmo and PayPal and listed in the audit file.
 - Group by (unwrapped) error; sort by total, descending. Optional columns (merchant, languages) appear only when they have data.
 
 Venmo (iOS and Android):
 - Columns: `Error instance per day`, `App Name`, `Error Desc`, plus `Merchant ID` when present
 - Value = sum of `Row Average`, rounded to 2 decimals; apps = distinct, largest contributor first
 - Unwrap uses `fieldErrors[0].message` when fieldErrors is non-empty (if that entry has no direct message, leave the text as is); otherwise `error.message`
-- Rows whose error mentions `sandbox` are EXCLUDED and listed in the audit file
 
 PayPal (iOS and Android):
 - Columns: `Error instance per day`, `App Name`, `error Desc` (lowercase e on Android), plus `Merchant IDs` when present
 - Value = sum of each row's exact per-day average (sum of day columns / number of day columns), not rounded
 - Apps = distinct, sorted alphabetically (case-sensitive: uppercase before lowercase)
-- Unwrap uses `error.message`; sandbox rows are kept
+- Unwrap uses `error.message`
 - PayPal iOS only: header `Error Desc`; values rounded to 4 decimals; localized iOS system messages (German, Spanish, Italian, French, Portuguese, Chinese, Arabic) are translated to English and merged; `ASWebAuthenticationSession failed with ...` variants map to one English message with the error number; extra `Languages` column (order of first appearance in the raw file)
 
-These rules were inferred from hand-made cleaned files (one raw/cleaned pair per case) and reproduce them on every value, app list, merchant ID and header, except `Languages` ordering in 2 cells and tie order among equal 0.01 values. If the user says a rule is wrong, change the profile in the script and the matching test.
+These rules were inferred from hand-made cleaned files (one raw/cleaned pair per case) and reproduced them on every value, app list, merchant ID and header, except `Languages` ordering in 2 cells and tie order among equal 0.01 values. The one deliberate deviation: the PayPal reference files kept sandbox rows, but sandbox rows are now removed for PayPal too (a later request), so PayPal output no longer matches those reference files on those rows. If the user says a rule is wrong, change the profile in the script and the matching test.
