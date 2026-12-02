@@ -1,0 +1,9 @@
+# Never commit raw Insightly exports, cleaned output or audit files: they contain sensitive data.
+__pycache__/
+*.pyc
+cleaned/
+*.csv
+*.numbers
+*.xlsx
+*.xls
+*Audit.txt
