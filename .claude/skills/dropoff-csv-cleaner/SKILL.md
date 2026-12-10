@@ -1,11 +1,11 @@
 ---
 name: dropoff-csv-cleaner
-description: Clean raw Insightly drop-off CSV exports for Venmo or PayPal, iOS or Android (columns Segment, Row Average, "App Name;error Desc", one column per day) into an aggregated-by-error CSV. Use when the user provides one or more raw drop-off CSVs and wants the cleaned/aggregated version. Handles several files at once, never edits the raw file, and writes an audit file.
+description: Clean raw Insightly drop-off CSV exports (accepts .numbers and .xlsx formats) for Venmo or PayPal, iOS or Android (columns Segment, Row Average, "App Name;error Desc", one column per day) into an aggregated-by-error CSV. Use when the user provides one or more raw drop-off CSVs and wants the cleaned/aggregated version. Handles several files at once, never edits the raw file, and writes an audit file.
 ---
 
 # Insightly drop-off CSV cleaner (Venmo + PayPal, iOS + Android)
 
-Turns raw Insightly segmentation exports into the "Aggregated by Error" format. See `README.md` in this folder for human instructions; this file is what Claude follows.
+Turns raw Insightly segmentation exports into the "Aggregated by Error" format.
 
 ## Workflow
 1. Get the raw CSV path(s). If given .numbers/.xlsx, export to CSV first (numbers-parser / pandas) into a scratch folder; never touch the original.
