@@ -128,6 +128,7 @@ def clean(path: Path, product: str, platform):
         raise ValueError("no daily columns found")
 
     groups, bad, excluded, unknown, raw_total, n_translated = {}, [], [], [], 0.0, 0
+    translations = []
     for i, r in enumerate(rows, start=2):  # file line number
         combined = (r[COMBINED] or "").strip()
         if ";" not in combined:
@@ -146,7 +147,8 @@ def clean(path: Path, product: str, platform):
         lang = None
         if prof["translate"]:
             new, lang = translate(err)
-            if new != err: n_translated += 1
+            if new != err:
+                n_translated += 1; translations.append((i, lang, err, new))
             if lang == "UNKNOWN": unknown.append((i, err))
             err = new
         g = groups.setdefault(err, {"total": 0.0, "apps": {}, "mids": [], "langs": []})
@@ -179,7 +181,7 @@ def clean(path: Path, product: str, platform):
     if has_mid: cols.append(prof["merchant_col"])
     if prof["translate"]: cols.append("Languages")
     return dict(rows=rows, days=days, out=out, bad=bad, excluded=excluded, unknown=unknown,
-                raw_total=raw_total, cols=cols, translated=n_translated, prof=prof)
+                raw_total=raw_total, cols=cols, translated=n_translated, translations=translations, prof=prof)
 
 
 def main():
@@ -224,7 +226,8 @@ def main():
             f"Difference: {diff:.4f}  -> {'OK' if ok else 'CHECK'}",
         ] + [f"  skipped line {i}: {why}: {c}" for i, why, c in R["bad"]] \
           + [f"  excluded line {i} ({v}): {c[:160]}" for i, v, c in R["excluded"]] \
-          + [f"  UNMAPPED line {i}: {c[:160]}" for i, c in R["unknown"]]
+          + [f"  UNMAPPED line {i}: {c[:160]}" for i, c in R["unknown"]] \
+          + [f"  TRANSLATED line {i} ({lang}): {o[:160]} -> {n[:160]}" for i, lang, o, n in R["translations"]]
         (outdir / f"{p.stem} - Audit.txt").write_text("\n".join(audit) + "\n", encoding="utf-8")
         print(f"{p.name}: [{product}/{platform}] {len(R['rows'])} rows -> {len(R['out'])} errors | "
               f"{out_csv.name} | audit {'OK' if ok else 'CHECK'}")

@@ -8,6 +8,12 @@ description: Clean raw Insightly drop-off CSV exports (accepts .numbers and .xls
 Turns raw Insightly segmentation exports into the "Aggregated by Error" format.
 
 ## Workflow
+0. **Check required libraries BEFORE doing anything else** (before reading, converting or cleaning any file). Required: `python3`, plus per input format: `.csv` needs nothing extra (script is standard library only); `.xlsx` needs `pandas` and `openpyxl`; `.numbers` needs `numbers-parser` (and `pandas`). Check only what the given files need:
+   - `python3 --version`
+   - `.xlsx`: `python3 -c "import pandas, openpyxl"`
+   - `.numbers`: `python3 -c "import numbers_parser, pandas"`
+
+   If anything is missing (command not found or ImportError), STOP ENTIRELY: do not install anything, do not convert or process any file (even the ones that would work), do not fall back to another method. Tell the user which libraries are missing and that they need to install them (e.g. `pip3 install pandas openpyxl numbers-parser`), then end. They can rerun the skill once installed.
 1. Get the raw CSV path(s). If given .numbers/.xlsx, export to CSV first (numbers-parser / pandas) into a scratch folder; never touch the original.
 2. Run `python3 scripts/clean_dropoff.py raw1.csv raw2.csv [--product venmo|paypal] [--platform ios|android] [--outdir DIR]` (path relative to this folder). Product and platform are detected from the file name.
 3. Per raw file `X.csv` it writes to `cleaned/` beside the raw file (or `--outdir`): `X - Aggregated.csv` and `X - Audit.txt`. The raw file is never modified.
